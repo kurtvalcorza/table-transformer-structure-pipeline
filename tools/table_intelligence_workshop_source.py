@@ -112,7 +112,7 @@ CELLS = [
   },
   {
     "kind": "code",
-    "source": "show_source(\"load_detection_model\", \"detect_table\", \"stage_detection\")\nrun_stage(\"detection\")"
+    "source": "show_source(\"load_table_transformer\", \"load_detection_model\", \"detect_table\", \"stage_detection\")\nrun_stage(\"detection\")"
   },
   {
     "kind": "markdown",
@@ -140,7 +140,7 @@ CELLS = [
   },
   {
     "kind": "code",
-    "source": "show_source(\"load_structure_model\", \"recognize_structure\", \"timed_structure\", \"stage_structure\")\nrun_stage(\"structure\")"
+    "source": "show_source(\"load_table_transformer\", \"load_structure_model\", \"recognize_structure\", \"timed_structure\", \"stage_structure\")\nrun_stage(\"structure\")"
   },
   {
     "kind": "markdown",
