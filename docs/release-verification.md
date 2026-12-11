@@ -80,8 +80,8 @@ Before changing the registry status from `Candidate` to `Release-grade`:
    `LEARNING_RATE = 1e-4`, `TRAINABLE_LAYERS = 2`);
 4. verify that Section 1 reports `NOTEBOOK_SOURCE.repository_revision` equal to the revision recorded in
    `metadata.dimer.generated_from` and that the installed core package versions equal the inline `PINS`
-   (= `pyproject.toml`): `torch==2.14.0`, `torchvision==0.29.0`, `transformers==4.57.6`, `huggingface-hub==0.36.2`,
-   `safetensors==0.8.0`, `numpy==2.5.3`, `pillow==11.3.0` (an interpreter restart after the install is expected
+   (= `pyproject.toml`): `torch==2.14.0`, `torchvision==0.29.0`, `transformers==5.20.2`, `huggingface-hub==1.32.0`,
+   `safetensors==0.8.0`, `numpy==2.5.3`, `pillow==13.0.0` (an interpreter restart after the install is expected
    where the runtime's preinstalled torch, numpy or Pillow differ from the pins);
 5. verify every default-path stage completes:
    - pinned runtime installed from the inline `PINS` with no GitHub access;
@@ -158,6 +158,7 @@ they are measurements for the stated runtime, not general estimates.
 
 | Date (UTC) | Commit / notebook blob | Executor | Path exercised | Wall | Outcome |
 |---|---|---|---|---|---|
+| 2026-12-11 05:40 | `7a64238` (branch `deps/transformers-5.20.2`) / `e1f3ea29` (transformers 5.20.2) | Colab CLI sequential execution, fresh Colab Tesla T4 (not a browser `Run all`) | default settings, no overrides | 477.4 s | **One pass, no restart, 0 errors**; 14/14 code cells; every printed result number equal to the 2026-11-03 run on transformers 4.57.6; [retained evidence](execution-evidence/2026-12-11-7a64238/) |
 | 2026-11-03 11:58 | `f9ba382` / `e2092347` | Colab CLI sequential execution, fresh Colab Tesla T4 | default settings, no overrides | 451.0 s | **One pass, no restart, 0 errors**; 14/14 code cells; [retained evidence](execution-evidence/2026-11-03-f9ba382/) |
 | 2026-11-03 12:09 | `f9ba382` / `e2092347` | Colab CLI sequential execution, fresh Colab Tesla T4 | scripted DAT20 refusal: `USE_BYOD` `False` → `True` and `BYOD_PATH` `''` → `'/etc'` | 91.3 s | **Refused as designed**: 8/8 code cells of the cut copy, one `Refused:` line, no traceback, earlier cells clean; [retained evidence](execution-evidence/2026-11-03-f9ba382/) |
 | 2026-10-30 | `b71bab37d8753b66441cadc153258ade4cfb8d61` (PR #15 head) / `table_transformer_structure_colab.ipynb` blob `0b1f846218546a677b8f9c5510de42892edde6bc` (the current blob on 2026-10-30; history, REL14) | Google Colab CLI sequential execution (`colab exec -f`), fresh Colab Tesla T4 (session `suite-table-b71bab3-a28d`): every code cell run in order in one kernel; not a browser `Run all`, and the CLI records no execution counts, so order is evidenced by `exec.log` (cells 1–14 in order); kernel Python 3.13.16, isolated CPython 3.12.12 (47 locked packages, 54 s); the committed blob fetched at the 40-character SHA and Git-blob verified, input unchanged | Default path only, form fields at their defaults, no overrides | 423.9 s | **One pass, no restart, 0 errors**; 14/14 code cells; VM released (`stop_verified`); the executed notebook's SHA-256 equals `run_summary.json` `executed_sha256`. 4 of 4 snapshot files verified at `7587a7ef`, `cuda:0`; SciTSR-PD splits 50 / 23 / 21; four refusal probes rejected. Test (21 tables) mAP@0.5: grid prior 0.3868, checkpoint (zero-shot) 0.8873, frozen policy 0.863, selected policy 0.8728; mAP 0.2621 / 0.6352 / 0.7197 / 0.7255; grid exact at 0.5 0.0476 / 0.8571 / 0.8095 / 0.7619; selected policy `unfrozen last 2 decoder layers + restricted heads`, `best_epoch` 2. Reload parity: queries identical, mAP@0.5 0.872763 in memory and reloaded. The test figures equal the 2026-10-25 runs of `374d3b9e`. Evidence `docs/execution-evidence/2026-10-30-b71bab3/`: SHA-256 captured → committed: `table_transformer_structure_colab_b71bab3_colab-cli-t4_default.ipynb` `9b243a4d87b51f5ba33ef49aaecfcd8884e633e77df3adf606723925f47fa826` → unchanged (no local path); `table_transformer_structure_colab_b71bab3_colab-cli-t4_default_exec.log` `a95744886370395a7709f808a841097df0056e5b6618223ceede2f9aaebfe41b` → `aca2ad202a7ee61fbf6d6a64b5979853fb3d26a7412edb1f1215f5736b609f34` (2 local-path replacements); `table_transformer_structure_colab_b71bab3_colab-cli-t4_default_run_summary.json` `6244f0b60d57223701d5dc515c0db4f92bc2cfa234f304b82fe4cdb93dfbcb2a` → unchanged (no local path). Not exercised: an accepted BYOD input, optional switches off their defaults, and the form widgets |
@@ -207,11 +208,38 @@ This run says nothing about the 20 cut cells, which did not run in it.
 | `table_transformer_structure_colab_f9ba382_colab-cli-t4_refusal_run_summary.json` | `0f766ea797bbfe2f93a71fad291f516159bb637674ef7fcffe22ef0ee8563435` | `0f766ea797bbfe2f93a71fad291f516159bb637674ef7fcffe22ef0ee8563435` (unchanged, no local path) |
 | `table_transformer_structure_colab_f9ba382_colab-cli-t4_refusal_run_copy.ipynb` | `9345e1a1247f77294ab85aa3f1f4e9875aa24375c40091c8a24ae466dd7905a9` | `9345e1a1247f77294ab85aa3f1f4e9875aa24375c40091c8a24ae466dd7905a9` (unchanged, no local path) |
 
-Not exercised by these runs: an accepted BYOD input (REL12), a browser `Run all` of the interactive journeys (REL2), and the workshop notebook `DIMER_Table_Intelligence_Workshop.ipynb` (blob `dc79d501`, no hosted run yet).
+Not exercised by these runs: an accepted BYOD input (REL12), a browser `Run all` of the interactive journeys (REL2), and the workshop notebook `DIMER_Table_Intelligence_Workshop.ipynb` (blob `dc79d501`, which had no hosted run on that date; it ran on 2026-12-11, see the workshop section below).
+
+### Hosted run of blob `e1f3ea29` (2026-12-11, transformers 5.20.2)
+
+This run executed branch `deps/transformers-5.20.2` at `7a64238d187e3e04e41a147d267e6929e084aacc` (`tutorials/table_transformer_structure_colab.ipynb` blob `e1f3ea2910dd6b0bab5376d2f10255e9b5251c84`) with the Colab CLI (`colab exec -f`) on a fresh Colab Tesla T4 VM: CLI sequential execution, not a browser `Run all`. The Colab CLI version is not recorded in `exec.log` or `run_summary.json`, and the saved notebooks have no execution counts; cell order is taken from `exec.log`. Session `suite-table-7a64238-a28d`, started 2026-12-11 05:40:28 UTC, 477.4 s wall, 14/14 code cells, 0 errors, no restart, default settings. `run_summary.json` records `verdict` `PASS`, `exec_exit_code` 0, `input_unchanged` true and `stop_verified` true (the VM was released); the SHA-256 of the executed notebook equals the summary's `executed_sha256`, and its code-cell sources equal the committed blob's. Local paths in the exec log are redacted byte-wise to `<local-run-dir>`.
+
+Runtime: kernel Python 3.13.18; isolated CPython 3.12.12 environment with 60 locked packages, built in 54 s; `torch 2.14.0+cu130`, `transformers 5.20.2`, `cuda:0`; the four snapshot files fetched from the Hub and verified.
+
+Lines printed by the run (quoted from the executed notebook):
+
+```text
+{'map50': {'grid_prior': 0.3868, 'zero_shot': 0.8873, 'frozen_policy': 0.863, 'selected_policy': 0.8728}}
+{'map': {'grid_prior': 0.2621, 'zero_shot': 0.6352, 'frozen_policy': 0.7197, 'selected_policy': 0.7255}}
+{'delta_vs_frozen': {'map50': 0.0097, 'map75': 0.0059, 'map': 0.0058}}
+{'delta_vs_zero_shot': {'map50': -0.0145, 'map75': 0.0336, 'map': 0.0903}}
+```
+
+**Compared with the 2026-11-03 default run of blob `e2092347`** (`f9ba382`, transformers 4.57.6), line by line over the printed outputs: every printed result number is equal, and the two figures are byte-identical. The differences are timings, object addresses, run and process ids, the carried source revision, and the environment and version lines (the lock grew from 47 to 60 packages).
+
+| File (under `docs/execution-evidence/2026-12-11-7a64238/`) | Captured SHA-256 | Committed SHA-256 |
+|---|---|---|
+| `table_transformer_structure_colab_7a64238_colab-cli-t4_default.ipynb` | `2b3450d0bd9b65cb7114388e957b8403c6953e4337526c3284c6e606962c6531` | `2b3450d0bd9b65cb7114388e957b8403c6953e4337526c3284c6e606962c6531` (unchanged, no local path) |
+| `table_transformer_structure_colab_7a64238_colab-cli-t4_default_exec.log` | `cbc637ca6e885da9d9fbd3b08a905c42c53e66e638deeeffc606acc7c65e8748` | `09f62cea5ec738ff9e39a9cce401fcd389b07d86cb90b4115aa3c23a07341e57` (2 local-path replacements) |
+| `table_transformer_structure_colab_7a64238_colab-cli-t4_default_run_summary.json` | `0a8a657e00be0da18fb105ed1b98dc7de624073b9d8069676a304f0f22df652e` | `0a8a657e00be0da18fb105ed1b98dc7de624073b9d8069676a304f0f22df652e` (unchanged, no local path) |
+
+Only the default path ran on transformers 5.20.2. Not exercised for this blob: the scripted DAT20 refusal (last recorded on 2026-11-03 for blob `e2092347`), a hosted BYOD run (REL12), a browser `Run all` (REL2), the threshold activity and the optional `RUN_EXPERIMENT` unfreeze experiment; this run closes none of those gates.
 
 ## Current status
 
-**Candidate (2026-11-03, REL14).** The current blob `e2092347` (`main` at `f9ba382`: the lock upgrades of PRs #16 and #18 (pillow 13) and PR #17, which narrowed the Section 4 BYOD catches to input errors only) passed on a hosted Colab T4 on 2026-11-03: its default path (14/14 code cells, one pass, no restart, 0 errors) and its scripted DAT20 refusal (`USE_BYOD=True;BYOD_PATH='/etc'`: exactly one `Refused:` line at cell `table_transformer_structure-18`, no traceback, earlier cells clean, VM released); REL14 for this blob. The remaining gates for this blob are REL12 (a hosted BYOD run), REL2 (a browser `Run all`), the threshold activity and the optional `RUN_EXPERIMENT` unfreeze experiment, plus a hosted run of the workshop notebook `DIMER_Table_Intelligence_Workshop.ipynb`: its blob changed on `main` to `dc79d501` (`fe9c141`, the pillow 13 lock upgrade), which has no hosted run yet, so that gate is open again and its runs of `fb63c43e` and earlier are history. 
+**Candidate (2026-12-11, transformers 5.20.2).** The current blob `e1f3ea29` (branch `deps/transformers-5.20.2` at `7a64238`, transformers 5.20.2) passed its default path on a hosted Colab T4 on 2026-12-11 (Colab CLI sequential execution, not a browser `Run all`; 14/14 code cells, one pass, no restart, 0 errors, VM released), and every printed result number equals the 2026-11-03 run on transformers 4.57.6. The scripted DAT20 refusal was not re-run for this blob (last recorded on 2026-11-03 for `e2092347`). The remaining gates are REL12 (a hosted BYOD run), REL2 (a browser `Run all`), the threshold activity and the optional `RUN_EXPERIMENT` unfreeze experiment. The workshop notebook `DIMER_Table_Intelligence_Workshop.ipynb` is at blob `c92ff6f8`, which passed its default path on a hosted Colab T4 on 2026-12-11 (30/30 code cells, 0 errors), so its hosted-run gate is closed for that blob on the default path; its REL12 and REL2 gates stay open. In a controlled comparison on that date the branch and `main` (blob `dc79d501`, transformers 4.57.6) printed the same workshop results to the last digit.
+
+**Previous status (2026-11-03; history, REL14).** Blob `e2092347` (the current blob on 2026-11-03, history since the transformers 5.20.2 upgrade; `main` at `f9ba382`: the lock upgrades of PRs #16 and #18 (pillow 13) and PR #17, which narrowed the Section 4 BYOD catches to input errors only) passed on a hosted Colab T4 on 2026-11-03: its default path (14/14 code cells, one pass, no restart, 0 errors) and its scripted DAT20 refusal (`USE_BYOD=True;BYOD_PATH='/etc'`: exactly one `Refused:` line at cell `table_transformer_structure-18`, no traceback, earlier cells clean, VM released) (REL14 for that blob).
 
 **DAT20 refusal display (2026-10-26; history, REL14).** Blob `0b1f8462` (code commit `3373d62`), which was the current blob on 2026-10-30 and is history now (REL14), shows a refused BYOD input as one `Refused: <file>: <reason>` line with no traceback, removes the earlier run's results from the session and this notebook's exports from `outputs/`, and stops Run all at that cell, while genuine failures keep their traceback (NOTEBOOK_SPEC DAT19/DAT20); on 2026-10-30 its default path (14/14 code cells, one pass, no restart, 0 errors) and its scripted DAT20 refusal (`USE_BYOD=True;BYOD_PATH='/etc'`: exactly one `Refused:` line at cell `table_transformer_structure-18`, no traceback, earlier cells clean, VM released) both passed on a hosted Colab Tesla T4 (Colab CLI sequential execution, not a browser `Run all`; see "Recorded executions" in `docs/release-verification.md`), and the hosted runs of earlier blobs, including the run of `374d3b9e`, are history for it (REL14). The status below is history.
 
@@ -335,9 +363,46 @@ Local CPU run on 2026-10-15 (real pinned models and data; not hosted evidence), 
 The gap comes from lookups: TAPAS answered 19 of the 20 gold-table lookups with `SUM` over the selected cells. Lookup accuracy is 19/20 under the value rule and 1/20 under the strict rule; every aggregation question right by value also used the gold operator. Under the strict rule, structure-only → end-to-end lost 6 and gained 0, and gold → structure-only lost 0 and gained 0.
 
 
+### Hosted runs of blob `c92ff6f8` (transformers 5.20.2) and of `main`'s blob `dc79d501` — 2026-12-11
+
+- **Current blob.** Branch `deps/transformers-5.20.2` at `7a64238d187e3e04e41a147d267e6929e084aacc`, notebook blob `c92ff6f86991eafd3e59a1ccc068947bd0f21b25`, executed with the Colab CLI (`colab exec -f`) on a fresh Colab Tesla T4 VM: CLI sequential execution, not a browser `Run all`. The Colab CLI version is not recorded in `exec.log` or `run_summary.json`, and the saved notebooks have no execution counts; cell order is taken from `exec.log`. Session `suite-table-7a64238-c181`, started 2026-12-11 05:48:27 UTC, 234.4 s wall.
+- **Outcome.** **PASSED** — 30/30 code cells, 0 errors, no restart. `run_summary.json` records `verdict` `PASS`, `exec_exit_code` 0, `input_unchanged` true and `stop_verified` true (the VM was released); the SHA-256 of the executed notebook equals the summary's `executed_sha256`, and its code-cell sources equal the committed blob's. Local paths in the exec log are redacted byte-wise to `<local-run-dir>`.
+- **Path exercised.** Default path only: 10 canonical tables, 50 questions. The threshold activity ran once inside the run; its rerun after `Run all` and BYOD were not run.
+- **Environment.** Isolated CPython 3.12.12 venv, `lock_pins_checked` 82, `torch 2.14.0+cu130`, `transformers 5.20.2`, `timm 1.0.30`, `datasets 4.1.1`, `numpy 2.5.3`, `pandas 2.2.3`, `pillow 13.0.0`, `cuda:0` Tesla T4.
+- **Results.** Detection AP50 0.900, hit@0.50 0.900 (9/10 pages detected; `1108.4723v1.4` missed, best rejected box score 0.7448, IoU 0.7162), mean IoU 0.778 (0.865 over the 9 detected pages); exact grids 10/10 gold-crop and 8/10 detected-crop. Threshold activity on validation: exact grids 23/23 at 0.50, 20/23 at 0.95, 3 tables changed. TAPAS value-equality 40 / 40 / 30 and strict-operator 22 / 22 / 16 of 50 (gold table / structure-only / end-to-end), the same counts as on 2026-10-24.
+
+| File (under `docs/execution-evidence/2026-12-11-7a64238/`) | Captured SHA-256 | Committed SHA-256 |
+|---|---|---|
+| `DIMER_Table_Intelligence_Workshop_7a64238_colab-cli-t4_default.ipynb` | `176eb5d9860d817def9f8875e88dbfd4195b2234231f5f4da60973b5b532d0ca` | `176eb5d9860d817def9f8875e88dbfd4195b2234231f5f4da60973b5b532d0ca` (unchanged, no local path) |
+| `DIMER_Table_Intelligence_Workshop_7a64238_colab-cli-t4_default_exec.log` | `0a993e4b7274e614efae4977169e4fb8a3f089f528d9ce326ed6d67f9fa14efe` | `b940deb0b16f4af7ae5d396a02ed680f52261d0dd8407e345276f9a77ece91ff` (2 local-path replacements) |
+| `DIMER_Table_Intelligence_Workshop_7a64238_colab-cli-t4_default_run_summary.json` | `e7477b188acf6e243726913d6777158b2d9351b9bee6f3fe242b033b3e26a55b` | `e7477b188acf6e243726913d6777158b2d9351b9bee6f3fe242b033b3e26a55b` (unchanged, no local path) |
+
+**Controlled comparison with `main` (transformers 4.57.6).** To separate the upgrade from everything else that changed since 2026-10-24, `main` at `1022601b593a7c01c484db9a8c5e2b8b9b8f7fc8` (blob `dc79d501a85c502268fffc638be9ccfc051e80e5`, transformers 4.57.6) and the branch at `7a64238` (blob `c92ff6f8`, transformers 5.20.2), both on pillow 13.0.0, ran twice each on 2026-12-11, each on a fresh Colab Tesla T4 VM and the default path. All four passed (30/30 code cells, 0 errors).
+
+| Run | Blob | Start (UTC) | Wall | Executed notebook SHA-256 |
+|---|---|---|---|---|
+| `main`, first | `dc79d501` | 07:12:07 | 255.1 s | `8e6903257151991c9b1f7e9ff7049068fd23f4a0b2a747e16482b0b7cfa46a16` (committed, below) |
+| branch, first | `c92ff6f8` | 07:16:25 | 248.6 s | `e9c0eaf82fa64732557bd09bdcbf77ccfba7db1e8e6bdec34550bd52673e75a3` (not committed) |
+| `main`, second | `dc79d501` | 07:20:51 | 267.3 s | `8f7b899de83494e5a4fe1d6fa6bde7300153b025db828b0f7f608b70647083e9` (not committed) |
+| branch, second | `c92ff6f8` | 07:25:23 | 258.1 s | `d4190dce46ea80753b3496ad56ce39d320e1e42647629dc304e432e293606ebf` (not committed) |
+
+- **Branch and `main` agree to the last digit.** Every printed result is equal, including every detection IoU and every rendered results table. What differs: timings and detection latency, the version line, the two data-file lines (the same SHA-256 digests with a different path form), a load report and one deprecation notice, and the two displayed source listings of the model loaders, whose code this branch changed. The two runs of each blob differ from each other only in timings and latency, and so does the 05:48 run from the two later branch runs.
+- **The results do differ slightly from 2026-10-24, and that shift was already on `main`.** Against the run of `fb63c43e` (transformers 4.57.6, pillow 11.3.0), `main` today prints the best rejected box on `1108.4723v1.4` as score 0.7448 instead of 0.745 and IoU 0.7162 instead of 0.7161, and the IoUs of the nine detected tables move by about 1e-5 or less (at most 1.3e-5). No count changes: detected pages, grids, reconstructions and QA are equal. The transformers upgrade did not cause this shift.
+- **The cause of that older shift is not established.** The pillow 11.3.0 to 13.0.0 upgrade is the only relevant lock change between the two blobs, but local CPU probes with both pillow versions gave bit-equal pixel values and logits, and the Colab host image also changed in between.
+
+**4.57.6 baseline evidence.** The first `main` run (session `suite-table-1022601-c181`) is kept beside the current blob's evidence. Blob `dc79d501` is `main`'s blob on that date and becomes history (REL14) once this branch merges. `run_summary.json` records `verdict` `PASS`, `exec_exit_code` 0, `input_unchanged` true and `stop_verified` true (the VM was released); the SHA-256 of the executed notebook equals the summary's `executed_sha256`, and its code-cell sources equal the committed blob's. Local paths in the exec log are redacted byte-wise to `<local-run-dir>`.
+
+| File (under `docs/execution-evidence/2026-12-11-7a64238/`) | Captured SHA-256 | Committed SHA-256 |
+|---|---|---|
+| `DIMER_Table_Intelligence_Workshop_1022601_colab-cli-t4_main-transformers-4.57.6-baseline.ipynb` | `8e6903257151991c9b1f7e9ff7049068fd23f4a0b2a747e16482b0b7cfa46a16` | `8e6903257151991c9b1f7e9ff7049068fd23f4a0b2a747e16482b0b7cfa46a16` (unchanged, no local path) |
+| `DIMER_Table_Intelligence_Workshop_1022601_colab-cli-t4_main-transformers-4.57.6-baseline_exec.log` | `a2bd188403600f2cc4bb262059df1b8b30575b978ef2ef61fa9bc53a7fdf40cb` | `9e4db2322347dfee88f153cf77faae2b478bc1ba55fadecd9d166d31d687a3e8` (2 local-path replacements) |
+| `DIMER_Table_Intelligence_Workshop_1022601_colab-cli-t4_main-transformers-4.57.6-baseline_run_summary.json` | `68168119d59d8a16c7b9b286041a16812223e2faf971e0a42513052e0c31850c` | `68168119d59d8a16c7b9b286041a16812223e2faf971e0a42513052e0c31850c` (unchanged, no local path) |
+
+- **Boundary.** Still open for `c92ff6f8`: a browser `Run all` with the threshold-activity rerun after it (REL2), and BYOD with one accepted folder and one refused input (REL12). Status remains **Candidate**; `metadata.dimer.clean_runtime_evidence` is unchanged (`pending`).
+
 ### Stage state without pickle: blob `fb63c43e` — 2026-10-24 (the current workshop blob on that date; history, REL14)
 
-The current workshop blob is `dc79d501` (commit `fe9c141`, 2026-11-02, the pillow 13 lock upgrade). It has **no hosted run yet**, so the workshop's hosted-run gate is open again; everything below describes `fb63c43e` and is history for it.
+The workshop blob became `dc79d501` on 2026-11-02 (commit `fe9c141`, the pillow 13 lock upgrade) and is `c92ff6f8` since the transformers 5.20.2 upgrade; both ran on a hosted Colab T4 on 2026-12-11 (recorded above). Everything below describes `fb63c43e` and is history for it.
 
 The workshop notebook was regenerated from code commit `f946faa` (blob `a9b4f0f7` → `fb63c43e`). The
 carried stage file now saves the state passed between stage processes as `state.json` (plain JSON), PNG files and
@@ -422,6 +487,8 @@ in the next section. The runs of earlier blobs recorded after it are history for
 
 | Date (UTC) | Commit / notebook blob | Executor | Path exercised | Wall | Outcome |
 |---|---|---|---|---|---|
+| 2026-12-11 | `7a64238` / `c92ff6f8` (transformers 5.20.2; the current blob) | Colab CLI `colab exec -f`, fresh Colab Tesla T4 | Default path, CLI sequential execution (not a browser Run all); forms/uploads not exercised | 234.4 s | **PASSED** — 30/30 code cells, 0 errors; QA value 40 / 40 / 30, strict 22 / 22 / 16; Candidate |
+| 2026-12-11 | `1022601` / `dc79d501` (`main`, transformers 4.57.6; comparison baseline, history once the transformers 5.20.2 branch merges) | Colab CLI `colab exec -f`, fresh Colab Tesla T4 | Default path, CLI sequential execution (not a browser Run all); forms/uploads not exercised | 255.1 s | **PASSED** — 30/30 code cells, 0 errors; every printed result equal to `c92ff6f8`; QA value 40 / 40 / 30, strict 22 / 22 / 16; Candidate |
 | 2026-10-24 | `a87f509` / `fb63c43e` | Colab CLI `colab exec -f`, fresh Colab Tesla T4 | Default path, CLI sequential execution (not a browser Run all); forms/uploads not exercised | 210.9 s | **PASSED** — 30/30 code cells, 0 errors; QA value 40 / 40 / 30, strict 22 / 22 / 16; Candidate |
 | 2026-10-15 | `ec511d4` / `a9b4f0f7` | Colab CLI 0.7.4, fresh Colab Tesla T4 | Default path, CLI sequential execution (not a browser Run all); forms/uploads not exercised | 207.1 s | **PASSED** — 30/30 code cells, 0 errors; QA value 40 / 40 / 30, strict 22 / 22 / 16; Candidate |
 | 2026-10-03 | `4e19c6e` / `179d8620` | Colab CLI 0.7.4, fresh Colab Tesla T4 | Default path, CLI sequential execution (not a browser Run all) | 226.0 s | **PASSED** — 30/30 code cells, 0 errors; QA 40 / 40 / 30 (old lookup rule); Candidate |
