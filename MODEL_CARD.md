@@ -126,7 +126,7 @@ Prohibited even where the model would work: decomposing tables in order to extra
 - Snapshot manifest: `weights/table-transformer-structure-v1.1-all/dimer-base-manifest.json`, 4 files, `totalBytes` 115515347
 - `model.safetensors` SHA-256: `9df416575a3a36ebd0129342d4f597f14d6e5170268f3d52d28584ab4466a501` (115,437,156 bytes)
 - `config.json` SHA-256: `17a8a6edfb9e394263fa6ba9b82176ebccdfcc5d6cd29121ec91572c7d6be22c` (76,761 bytes; carries the in-library ResNet `backbone_config`)
-- Weight format: SafeTensors; loader `TableTransformerForObjectDetection.from_pretrained(<dir>, revision=MODEL_REVISION, local_files_only=True, trust_remote_code=False, use_pretrained_backbone=False)` with `AutoImageProcessor` (`DetrImageProcessor`, `size={"shortest_edge": 800, "longest_edge": 800}`) from the same directory. No pickle checkpoint exists at this revision.
+- Weight format: SafeTensors; loader `TableTransformerForObjectDetection.from_pretrained(<dir>, revision=MODEL_REVISION, local_files_only=True, trust_remote_code=False, config=<the pinned config, its null dilation read as false>)` with `AutoImageProcessor` (`backend="pil"`: `DetrImageProcessorPil`, `size={"shortest_edge": 800, "longest_edge": 800}`) from the same directory. No pickle checkpoint exists at this revision.
 
 ## Input/output contract
 
