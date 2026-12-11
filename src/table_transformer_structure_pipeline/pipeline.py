@@ -74,6 +74,47 @@ POLICY_FROZEN = "frozen backbone, encoder and decoder + restricted heads"
 POLICY_UNFROZEN = "unfrozen last {k} decoder layers + restricted heads"
 
 
+# transformers 4.57.6 -> 5.x compatibility, applied by the two helpers below:
+# 1. Image processor: under 5.20.2 DetrImageProcessor is the torchvision backend; DetrImageProcessorPil, which
+#    backend="pil" selects, is the one 4.57.6 ran.
+# 2. Config: the pinned config.json says `"dilation": null`; 5.x validates the field as a bool and refuses the
+#    file. null and false mean the same thing here (dilation only applies to a timm backbone).
+# 3. 5.x removed the `use_pretrained_backbone` load keyword (TypeError when passed); its load takes
+#    the backbone from the snapshot on its own.
+# Attention needs no pin: the class is eager-only in both versions.
+_V5_MAJOR = 5
+
+
+def _transformers_major() -> int:
+    import transformers
+
+    return int(transformers.__version__.split(".", 1)[0])
+
+
+def load_image_processor(location: str | Path, **common: Any) -> Any:
+    """Load the image processor on the PIL backend, as 4.57.6 did; refuse any other backend."""
+    from transformers import AutoImageProcessor
+
+    if _transformers_major() < _V5_MAJOR:
+        return AutoImageProcessor.from_pretrained(location, **common)
+    processor = AutoImageProcessor.from_pretrained(location, backend="pil", **common)
+    name = type(processor).__name__
+    if name != "DetrImageProcessorPil":
+        raise RuntimeError(f"expected DetrImageProcessorPil (the PIL backend 4.57.6 used), got {name}")
+    return processor
+
+
+def _model_load_kwargs(location: str | Path, **common: Any) -> dict[str, Any]:
+    """The version-dependent keywords of the model load: see items 2 and 3 above."""
+    if _transformers_major() < _V5_MAJOR:
+        return {"use_pretrained_backbone": False}
+    from transformers import TableTransformerConfig
+
+    values, _ = TableTransformerConfig.get_config_dict(location, **common)
+    values["dilation"] = bool(values.get("dilation"))
+    return {"config": TableTransformerConfig.from_dict(values)}
+
+
 def _sha256(path: Path) -> str:
     digest = hashlib.sha256()
     with open(path, "rb") as fh:
@@ -399,24 +440,24 @@ class TableTransformerStructurePipeline:
             )
         # Refuse invalid snapshots before importing model libraries.
         import torch
-        from transformers import AutoImageProcessor, TableTransformerForObjectDetection
+        from transformers import TableTransformerForObjectDetection
 
         resolved_device = device or ("cuda:0" if torch.cuda.is_available() else "cpu")
         # The pinned preprocessor_config.json declares `size: {"longest_edge": 800}`, a shape the pinned
         # transformers release's DetrImageProcessor refuses ("Size must contain ... 'shortest_edge' and
         # 'longest_edge'"). PROCESSOR_SIZE is the same resize expressed in the accepted form: with both
         # edges capped at 800 the longest edge always lands on 800 px, exactly as the upstream file says.
-        processor = AutoImageProcessor.from_pretrained(
+        processor = load_image_processor(
             source, revision=MODEL_REVISION, trust_remote_code=False, size=dict(PROCESSOR_SIZE), **kwargs
         )
         # This checkpoint's config carries an in-library ResNet backbone_config (use_timm_backbone=False),
-        # so nothing is fetched at construction; use_pretrained_backbone=False is passed anyway so the
-        # loader can never reach for ImageNet weights the checkpoint already contains.
+        # so nothing is fetched at construction; on transformers 4.x use_pretrained_backbone=False is passed
+        # anyway so the loader can never reach for ImageNet weights the checkpoint already contains.
         model = TableTransformerForObjectDetection.from_pretrained(
             source,
             revision=MODEL_REVISION,
             trust_remote_code=False,
-            use_pretrained_backbone=False,
+            **_model_load_kwargs(source, revision=MODEL_REVISION, **kwargs),
             **kwargs,
         )
         model = model.to(resolved_device).eval()

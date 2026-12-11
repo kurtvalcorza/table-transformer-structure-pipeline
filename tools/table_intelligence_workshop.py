@@ -89,7 +89,7 @@ def configure(config):
 torch = None
 pd = None
 hf_hub_download = None
-AutoImageProcessor = TableTransformerForObjectDetection = None
+AutoImageProcessor = TableTransformerConfig = TableTransformerForObjectDetection = None
 TapasTokenizer = TapasForQuestionAnswering = None
 DEVICE = "cpu"
 
@@ -102,11 +102,13 @@ def load_torch():
 
 
 def load_transformers():
-    global AutoImageProcessor, TableTransformerForObjectDetection, TapasTokenizer, TapasForQuestionAnswering
+    global AutoImageProcessor, TableTransformerConfig, TableTransformerForObjectDetection
+    global TapasTokenizer, TapasForQuestionAnswering
     load_torch()
-    from transformers import AutoImageProcessor as _AIP, TableTransformerForObjectDetection as _TTD
+    from transformers import AutoImageProcessor as _AIP, TableTransformerConfig as _TTC
+    from transformers import TableTransformerForObjectDetection as _TTD
     from transformers import TapasTokenizer as _TT, TapasForQuestionAnswering as _TQA
-    AutoImageProcessor, TableTransformerForObjectDetection = _AIP, _TTD
+    AutoImageProcessor, TableTransformerConfig, TableTransformerForObjectDetection = _AIP, _TTC, _TTD
     TapasTokenizer, TapasForQuestionAnswering = _TT, _TQA
 
 
@@ -733,18 +735,34 @@ def ap_for_label(preds,refs,label,thr):
     return float(np.sum((mr[idx+1]-mr[idx])*mp[idx+1]))
 
 
-# ---- former cell 23
-def load_detection_model():
-    """Load the verified detection snapshot (used here and by BYOD in §28)."""
-    processor=AutoImageProcessor.from_pretrained(str(DETECTION_DIR),local_files_only=True,trust_remote_code=False)
+# ---- transformers 5.x compatibility: the PIL image processor 4.57.6 ran, and a config 5.x accepts
+def load_table_transformer(directory,**processor_kwargs):
+    """Load one verified Table Transformer snapshot as transformers 4.57.6 did.
+
+    backend="pil": 5.x defaults to the torchvision backend, whose pixel values differ. The structure snapshot's
+    config.json says "dilation": null, which 5.x refuses (the field must be a bool; null means false). 5.x takes
+    the backbone weights from the snapshot, so nothing else is fetched."""
+    processor=AutoImageProcessor.from_pretrained(
+        str(directory),backend="pil",local_files_only=True,trust_remote_code=False,**processor_kwargs
+    )
+    if type(processor).__name__!="DetrImageProcessorPil":
+        raise RuntimeError(f"expected the PIL image processor, got {type(processor).__name__}")
+    values,_=TableTransformerConfig.get_config_dict(str(directory),local_files_only=True)
+    values["dilation"]=bool(values.get("dilation"))
     model=TableTransformerForObjectDetection.from_pretrained(
-        str(DETECTION_DIR),
+        str(directory),
+        config=TableTransformerConfig.from_dict(values),
         local_files_only=True,
         trust_remote_code=False,
-        use_pretrained_backbone=False,
     ).to(DEVICE).eval()
     for p in model.parameters():p.requires_grad_(False)
     return processor,model
+
+
+# ---- former cell 23
+def load_detection_model():
+    """Load the verified detection snapshot (used here and by BYOD in §28)."""
+    return load_table_transformer(DETECTION_DIR)
 
 
 def detect_table(image,threshold=None):
@@ -798,20 +816,7 @@ def clip_to_crop(box,crop_box):
 # ---- former cell 30
 def load_structure_model():
     """Load the verified structure snapshot; §15, the activity after §18 and BYOD (§28) all use this loader."""
-    processor=AutoImageProcessor.from_pretrained(
-        str(STRUCTURE_DIR),
-        local_files_only=True,
-        trust_remote_code=False,
-        size={"shortest_edge":800,"longest_edge":800},
-    )
-    model=TableTransformerForObjectDetection.from_pretrained(
-        str(STRUCTURE_DIR),
-        local_files_only=True,
-        trust_remote_code=False,
-        use_pretrained_backbone=False,
-    ).to(DEVICE).eval()
-    for p in model.parameters():p.requires_grad_(False)
-    return processor,model
+    return load_table_transformer(STRUCTURE_DIR,size={"shortest_edge":800,"longest_edge":800})
 
 
 def recognize_structure(image,threshold=None):
